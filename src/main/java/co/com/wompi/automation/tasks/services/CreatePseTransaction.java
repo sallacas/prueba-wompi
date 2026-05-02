@@ -2,6 +2,7 @@ package co.com.wompi.automation.tasks.services;
 
 import co.com.wompi.automation.constants.endpoints.WompiEndpoints;
 import co.com.wompi.automation.interactions.services.post.PostRequest;
+import co.com.wompi.automation.models.PseTransactionData;
 import co.com.wompi.automation.models.RestRequest;
 import co.com.wompi.automation.models.WompiTransactionData;
 import co.com.wompi.automation.utils.EnvironmentConfig;
@@ -17,15 +18,15 @@ import net.thucydides.model.util.EnvironmentVariables;
 public class CreatePseTransaction implements Task {
 
     private static final String APPLICATION_JSON = "application/json";
-    private final WompiTransactionData transactionData;
+    private final PseTransactionData transactionData;
     private final Set<String> omittedFields;
     private final EnvironmentVariables environmentVariables;
 
-    public CreatePseTransaction(WompiTransactionData transactionData) {
+    public CreatePseTransaction(PseTransactionData transactionData) {
         this(transactionData, Set.of());
     }
 
-    public CreatePseTransaction(WompiTransactionData transactionData, Set<String> omittedFields) {
+    public CreatePseTransaction(PseTransactionData transactionData, Set<String> omittedFields) {
         this.transactionData = transactionData;
         this.omittedFields = new HashSet<>(omittedFields);
         this.environmentVariables = SystemEnvironmentVariables.createEnvironmentVariables();
@@ -45,7 +46,7 @@ public class CreatePseTransaction implements Task {
             .url(EnvironmentConfig.value(environmentVariables, "wompi.base.url"))
             .endpoint(WompiEndpoints.TRANSACTIONS.getPath())
             .headers(headers())
-            .body(transactionData.toPseBody(
+            .body(transactionData.toBody(
                 omittedFields,
                 EnvironmentConfig.value(environmentVariables, "wompi.integrity.key")
             ))

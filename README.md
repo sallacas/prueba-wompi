@@ -2,7 +2,7 @@
 
 Proyecto de automatizacion funcional para servicios REST de Wompi usando Java 21, Maven, Serenity BDD, Screenplay REST y Cucumber.
 
-El alcance principal es validar una integracion via API para el metodo de pago PSE, excluyendo tarjeta de credito segun el reto tecnico.
+El alcance principal es validar una integracion via API para metodos de pago PSE y NEQUI, excluyendo tarjeta de credito segun el reto tecnico.
 
 ## Stack tecnico
 
@@ -29,6 +29,8 @@ Features actuales:
 - Consulta de instituciones financieras PSE.
 - Creacion de transaccion PSE exitosa.
 - Validaciones negativas del body para creacion de transaccion PSE.
+- Creacion de transaccion NEQUI exitosa.
+- Validaciones negativas del body para creacion de transaccion NEQUI.
 
 Casos negativos PSE implementados:
 
@@ -39,6 +41,18 @@ Casos negativos PSE implementados:
 - `reference_mayor_255`
 - `currency_ausente`
 - `currency_invalida`
+
+Casos negativos NEQUI implementados:
+
+- `amount_in_cents_ausente`
+- `amount_in_cents_negativo`
+- `amount_in_cents_mayor_maximo`
+- `reference_ausente`
+- `reference_mayor_255`
+- `currency_ausente`
+- `currency_invalida`
+- `telefono_nequi_ausente`
+- `telefono_nequi_invalido`
 
 ## Arquitectura
 
@@ -94,6 +108,7 @@ Responsabilidades principales:
     │       │   ├── ResponseField.java
     │       │   └── ResponseStatusCode.java
     │       ├── tasks/services
+    │       │   ├── CreateNequiTransaction.java
     │       │   ├── CreatePseTransaction.java
     │       │   ├── GetAcceptanceTokens.java
     │       │   └── GetPseFinancialInstitutions.java
@@ -111,6 +126,7 @@ Responsabilidades principales:
             ├── bodies/pse_transaction.json
             ├── data/stg/test-data.xlsx
             ├── features/wompi
+            │   ├── create_nequi_transaction.feature
             │   ├── create_pse_transaction.feature
             │   ├── get_acceptance_tokens.feature
             │   └── get_pse_financial_institutions.feature
@@ -193,6 +209,12 @@ Ejecutar solo PSE:
 mvn clean verify -Denvironment=stg -Dcucumber.filter.tags="@PSE"
 ```
 
+Ejecutar solo NEQUI:
+
+```bash
+mvn clean verify -Denvironment=stg -Dcucumber.filter.tags="@NEQUI"
+```
+
 Ejecutar creacion de transaccion:
 
 ```bash
@@ -205,6 +227,7 @@ mvn clean verify -Denvironment=stg -Dcucumber.filter.tags="@Transactions and @Cr
 - `@Transactions`
 - `@Merchants`
 - `@PSE`
+- `@NEQUI`
 - `@Create`
 - `@HappyPath`
 - `@UnhappyPath`

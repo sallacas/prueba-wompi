@@ -1,7 +1,10 @@
 package co.com.wompi.automation.steps;
 
+import co.com.wompi.automation.models.NequiTransactionData;
+import co.com.wompi.automation.models.PseTransactionData;
 import co.com.wompi.automation.models.WompiTransactionData;
 import co.com.wompi.automation.questions.ResponseField;
+import co.com.wompi.automation.tasks.services.CreateNequiTransaction;
 import co.com.wompi.automation.tasks.services.CreatePseTransaction;
 import co.com.wompi.automation.tasks.services.GetAcceptanceTokens;
 import co.com.wompi.automation.tasks.services.GetPseFinancialInstitutions;
@@ -30,17 +33,8 @@ public class WompiTransactionSteps {
 
     @Dado("que {word} prepara una transacción PSE válida")
     public void actorPreparesAValidPseTransaction(String actorName) {
-        OnStage.theActorCalled(actorName).attemptsTo(GetAcceptanceTokens.fromMerchant());
-        OnStage.theActorInTheSpotlight().should(
-            seeThat(ResponseField.locatedBy("data.presigned_acceptance.acceptance_token"), notNullValue()),
-            seeThat(ResponseField.locatedBy("data.presigned_personal_data_auth.acceptance_token"), notNullValue())
-        );
-
-        String acceptanceToken = ResponseField.<String>locatedBy("data.presigned_acceptance.acceptance_token")
-            .answeredBy(OnStage.theActorInTheSpotlight());
-        String personalDataToken = ResponseField.<String>locatedBy("data.presigned_personal_data_auth.acceptance_token")
-            .answeredBy(OnStage.theActorInTheSpotlight());
-        transactionData = WompiTransactionData.validPseTransaction(acceptanceToken, personalDataToken);
+        AcceptanceTokens tokens = acceptanceTokensFor(actorName);
+        transactionData = PseTransactionData.validPseTransaction(tokens.acceptanceToken(), tokens.personalDataToken());
         omittedFields = Set.of();
     }
 
@@ -54,5 +48,41 @@ public class WompiTransactionSteps {
     @Cuando("consume el servicio de creación de transacción PSE")
     public void createPseTransaction() {
         OnStage.theActorInTheSpotlight().attemptsTo(CreatePseTransaction.with(transactionData, omittedFields));
+    }
+
+    @Dado("que {word} prepara una transacción NEQUI válida")
+    public void actorPreparesAValidNequiTransaction(String actorName) {
+        AcceptanceTokens tokens = acceptanceTokensFor(actorName);
+        transactionData = NequiTransactionData.validNequiTransaction(tokens.acceptanceToken(), tokens.personalDataToken());
+        omittedFields = Set.of();
+    }
+
+    @Dado("que {word} prepara una transacción NEQUI inválida con el caso {string}")
+    public void actorPreparesAnInvalidNequiTransaction(String actorName, String caseId) {
+        actorPreparesAValidNequiTransaction(actorName);
+        transactionData = transactionData.withInvalidCase(caseId);
+        omittedFields = WompiTransactionData.omittedFieldsFor(caseId);
+    }
+
+    @Cuando("consume el servicio de creación de transacción NEQUI")
+    public void createNequiTransaction() {
+        OnStage.theActorInTheSpotlight().attemptsTo(CreateNequiTransaction.with(transactionData, omittedFields));
+    }
+
+    private AcceptanceTokens acceptanceTokensFor(String actorName) {
+        OnStage.theActorCalled(actorName).attemptsTo(GetAcceptanceTokens.fromMerchant());
+        OnStage.theActorInTheSpotlight().should(
+            seeThat(ResponseField.locatedBy("data.presigned_acceptance.acceptance_token"), notNullValue()),
+            seeThat(ResponseField.locatedBy("data.presigned_personal_data_auth.acceptance_token"), notNullValue())
+        );
+
+        String acceptanceToken = ResponseField.<String>locatedBy("data.presigned_acceptance.acceptance_token")
+            .answeredBy(OnStage.theActorInTheSpotlight());
+        String personalDataToken = ResponseField.<String>locatedBy("data.presigned_personal_data_auth.acceptance_token")
+            .answeredBy(OnStage.theActorInTheSpotlight());
+        return new AcceptanceTokens(acceptanceToken, personalDataToken);
+    }
+
+    private record AcceptanceTokens(String acceptanceToken, String personalDataToken) {
     }
 }
