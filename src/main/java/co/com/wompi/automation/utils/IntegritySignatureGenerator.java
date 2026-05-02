@@ -9,7 +9,7 @@ public class IntegritySignatureGenerator {
     private IntegritySignatureGenerator() {
     }
 
-    public static String generate(String reference, Integer amountInCents, String currency, String integritySecret) {
+    public static String generate(String reference, Long amountInCents, String currency, String integritySecret) {
         String source = reference + amountInCents + currency + integritySecret;
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");

@@ -136,12 +136,13 @@ La referencia de transaccion se genera dinamicamente para evitar duplicados.
 
 La hoja `pse_negative_cases` documenta la matriz negativa de PSE:
 
-- `monto_cero`
-- `moneda_invalida`
-- `firma_invalida`
-- `token_aceptacion_ausente`
-- `documento_invalido`
-- `body_vacio`
+- `amount_in_cents_ausente`
+- `amount_in_cents_negativo`
+- `amount_in_cents_mayor_maximo`
+- `reference_ausente`
+- `reference_mayor_255`
+- `currency_ausente`
+- `currency_invalida`
 
 ## Validacion sugerida
 

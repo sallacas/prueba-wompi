@@ -17,12 +17,14 @@ Característica: Creación de transacciones PSE en Wompi
     Cuando consume el servicio de creación de transacción PSE
     Entonces debería recibir el código de respuesta <codigo>
     Y la respuesta debería contener el campo "<campo_error>"
+    Y la respuesta debería contener el mensaje "<mensaje>"
 
     Ejemplos:
-      | caso                             | codigo | campo_error     |
-      | monto_cero                       | 422    | error.messages  |
-      | moneda_invalida                  | 422    | error.messages  |
-      | firma_invalida                   | 422    | error.messages  |
-      | token_aceptacion_ausente         | 422    | error.messages  |
-      | documento_invalido               | 422    | error.messages  |
-      | body_vacio                       | 422    | error.messages  |
+      | caso                            | codigo | campo_error    | mensaje                                      |
+      | amount_in_cents_ausente         | 422    | error.messages | No está presente                             |
+      | amount_in_cents_negativo        | 422    | error.messages | Debe ser mayor o igual a 0                  |
+      | amount_in_cents_mayor_maximo    | 422    | error.messages | Debe ser menor o igual a 100000000000000    |
+      | reference_ausente               | 422    | error.messages | No está presente                             |
+      | reference_mayor_255             | 422    | error.messages | El tamaño no puede ser mayor que 255        |
+      | currency_ausente                | 422    | error.messages | No está presente                             |
+      | currency_invalida               | 422    | error.messages | Debe ser uno de estos: COP                  |

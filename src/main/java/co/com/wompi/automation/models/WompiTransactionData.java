@@ -15,8 +15,12 @@ import lombok.Getter;
 public class WompiTransactionData {
     private static final String PSE_PAYMENT_METHOD_TYPE = "PSE";
     private static final String ACCEPTANCE_TOKEN_FIELD = "acceptance_token";
+    private static final String AMOUNT_IN_CENTS_FIELD = "amount_in_cents";
+    private static final String CURRENCY_FIELD = "currency";
+    private static final String REFERENCE_FIELD = "reference";
+
     private String reference;
-    private Integer amountInCents;
+    private Long amountInCents;
     private String currency;
     private String customerEmail;
     private String phoneNumber;
@@ -33,7 +37,7 @@ public class WompiTransactionData {
     public static WompiTransactionData validPseTransaction(String acceptanceToken, String personalDataToken) {
         return WompiTransactionData.builder()
                 .reference(uniqueReference())
-                .amountInCents(150000)
+                .amountInCents(150000L)
                 .currency("COP")
                 .customerEmail("qa.wompi@example.com")
                 .phoneNumber("3107654321")
@@ -51,15 +55,25 @@ public class WompiTransactionData {
     public WompiTransactionData withInvalidCase(String caseId) {
         return switch (caseId) {
             case "monto_cero" -> toBuilder()
-                    .amountInCents(0)
+                    .amountInCents(0L)
                     .build();
-            case "moneda_invalida" -> toBuilder()
+            case "amount_in_cents_ausente", "currency_ausente", "reference_ausente", "token_aceptacion_ausente",
+                 "body_vacio" -> this;
+            case "amount_in_cents_negativo" -> toBuilder()
+                    .amountInCents(-1L)
+                    .build();
+            case "amount_in_cents_mayor_maximo" -> toBuilder()
+                    .amountInCents(100000000000001L)
+                    .build();
+            case "moneda_invalida", "currency_invalida" -> toBuilder()
                     .currency("USD")
+                    .build();
+            case "reference_mayor_255" -> toBuilder()
+                    .reference("WOMPI-PSE-" + "A".repeat(256))
                     .build();
             case "firma_invalida" -> toBuilder()
                     .signature("invalid-signature")
                     .build();
-            case "token_aceptacion_ausente", "body_vacio" -> this;
             case "documento_invalido" -> toBuilder()
                     .userLegalIdType("PASSPORT")
                     .build();
@@ -71,15 +85,24 @@ public class WompiTransactionData {
         if ("token_aceptacion_ausente".equals(caseId)) {
             return Set.of(ACCEPTANCE_TOKEN_FIELD);
         }
+        if ("amount_in_cents_ausente".equals(caseId)) {
+            return Set.of(AMOUNT_IN_CENTS_FIELD);
+        }
+        if ("reference_ausente".equals(caseId)) {
+            return Set.of(REFERENCE_FIELD);
+        }
+        if ("currency_ausente".equals(caseId)) {
+            return Set.of(CURRENCY_FIELD);
+        }
         if ("body_vacio".equals(caseId)) {
             return Set.of(
                     ACCEPTANCE_TOKEN_FIELD,
                     "accept_personal_auth",
-                    "amount_in_cents",
-                    "currency",
+                    AMOUNT_IN_CENTS_FIELD,
+                    CURRENCY_FIELD,
                     "signature",
                     "customer_email",
-                    "reference",
+                    REFERENCE_FIELD,
                     "payment_method_type",
                     "payment_method",
                     "redirect_url"
@@ -101,11 +124,11 @@ public class WompiTransactionData {
         Map<String, Object> transactionBody = new LinkedHashMap<>();
         putIfAllowed(transactionBody, ACCEPTANCE_TOKEN_FIELD, acceptanceToken, omittedFields);
         putIfAllowed(transactionBody, "accept_personal_auth", acceptPersonalAuth, omittedFields);
-        putIfAllowed(transactionBody, "amount_in_cents", amountInCents, omittedFields);
-        putIfAllowed(transactionBody, "currency", currency, omittedFields);
+        putIfAllowed(transactionBody, AMOUNT_IN_CENTS_FIELD, amountInCents, omittedFields);
+        putIfAllowed(transactionBody, CURRENCY_FIELD, currency, omittedFields);
         putIfAllowed(transactionBody, "signature", resolvedSignature(integrityKey), omittedFields);
         putIfAllowed(transactionBody, "customer_email", customerEmail, omittedFields);
-        putIfAllowed(transactionBody, "reference", reference, omittedFields);
+        putIfAllowed(transactionBody, REFERENCE_FIELD, reference, omittedFields);
         putIfAllowed(transactionBody, "payment_method_type", PSE_PAYMENT_METHOD_TYPE, omittedFields);
         putIfAllowed(transactionBody, "payment_method", paymentMethod, omittedFields);
         putIfAllowed(transactionBody, "redirect_url", redirectUrl, omittedFields);

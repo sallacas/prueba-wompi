@@ -1,5 +1,6 @@
 package co.com.wompi.automation.steps;
 
+import co.com.wompi.automation.questions.ResponseBody;
 import co.com.wompi.automation.questions.ResponseField;
 import co.com.wompi.automation.questions.ResponseStatusCode;
 import io.cucumber.java.Before;
@@ -8,6 +9,7 @@ import net.serenitybdd.screenplay.actors.OnStage;
 import net.serenitybdd.screenplay.actors.OnlineCast;
 
 import static net.serenitybdd.screenplay.GivenWhenThen.seeThat;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.notNullValue;
 
@@ -31,5 +33,10 @@ public class GeneralSteps {
     @Entonces("el campo {string} debería ser {string}")
     public void fieldShouldBe(String jsonPath, String expectedValue) {
         OnStage.theActorInTheSpotlight().should(seeThat(ResponseField.locatedBy(jsonPath), equalTo(expectedValue)));
+    }
+
+    @Entonces("la respuesta debería contener el mensaje {string}")
+    public void responseShouldContainMessage(String expectedMessage) {
+        OnStage.theActorInTheSpotlight().should(seeThat(ResponseBody.received(), containsString(expectedMessage)));
     }
 }
