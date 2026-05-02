@@ -8,8 +8,11 @@ import co.com.wompi.automation.tasks.services.CreateNequiTransaction;
 import co.com.wompi.automation.tasks.services.CreatePseTransaction;
 import co.com.wompi.automation.tasks.services.GetAcceptanceTokens;
 import co.com.wompi.automation.tasks.services.GetPseFinancialInstitutions;
+import co.com.wompi.automation.tasks.services.GetTransactionById;
+import co.com.wompi.automation.interactions.Wait;
 import io.cucumber.java.es.Cuando;
 import io.cucumber.java.es.Dado;
+import io.cucumber.java.es.Entonces;
 import java.util.Set;
 import net.serenitybdd.screenplay.actors.OnStage;
 
@@ -17,6 +20,8 @@ import static net.serenitybdd.screenplay.GivenWhenThen.seeThat;
 import static org.hamcrest.Matchers.notNullValue;
 
 public class WompiTransactionSteps {
+
+    private static final String CREATED_TRANSACTION_ID = "createdTransactionId";
 
     private WompiTransactionData transactionData;
     private Set<String> omittedFields = Set.of();
@@ -48,6 +53,20 @@ public class WompiTransactionSteps {
     @Cuando("consume el servicio de creación de transacción PSE")
     public void createPseTransaction() {
         OnStage.theActorInTheSpotlight().attemptsTo(CreatePseTransaction.with(transactionData, omittedFields));
+    }
+
+    @Entonces("guarda el id de la transacción creada")
+    public void rememberCreatedTransactionId() {
+        String transactionId = ResponseField.<String>locatedBy("data.id")
+            .answeredBy(OnStage.theActorInTheSpotlight());
+        OnStage.theActorInTheSpotlight().remember(CREATED_TRANSACTION_ID, transactionId);
+    }
+
+    @Cuando("consulta la transacción PSE creada")
+    public void getCreatedPseTransaction() {
+        OnStage.theActorInTheSpotlight().attemptsTo(Wait.forMilliseconds(2000));
+        String transactionId = OnStage.theActorInTheSpotlight().recall(CREATED_TRANSACTION_ID);
+        OnStage.theActorInTheSpotlight().attemptsTo(GetTransactionById.withId(transactionId));
     }
 
     @Dado("que {word} prepara una transacción NEQUI válida")

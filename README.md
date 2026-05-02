@@ -28,6 +28,7 @@ Features actuales:
 - Consulta de tokens de aceptacion del comercio.
 - Consulta de instituciones financieras PSE.
 - Creacion de transaccion PSE exitosa.
+- Consulta final de transaccion PSE por id para validar estado aprobado.
 - Validaciones negativas del body para creacion de transaccion PSE.
 - Creacion de transaccion NEQUI exitosa.
 - Validaciones negativas del body para creacion de transaccion NEQUI.
@@ -111,6 +112,7 @@ Responsabilidades principales:
     │       │   ├── CreateNequiTransaction.java
     │       │   ├── CreatePseTransaction.java
     │       │   ├── GetAcceptanceTokens.java
+    │       │   ├── GetTransactionById.java
     │       │   └── GetPseFinancialInstitutions.java
     │       └── utils
     │           ├── EnvironmentConfig.java

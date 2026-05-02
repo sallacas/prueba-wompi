@@ -9,6 +9,7 @@ import org.junit.runner.RunWith;
     features = "src/test/resources/features",
     glue = "co.com.wompi.automation.steps",
     snippets = CucumberOptions.SnippetType.CAMELCASE,
+    tags = "@HappyPath and @PSE",
     plugin = {"pretty"}
 )
 public class RestAutomationRunner {

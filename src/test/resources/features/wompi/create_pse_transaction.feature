@@ -10,6 +10,11 @@ Característica: Creación de transacciones PSE en Wompi
     Entonces debería recibir el código de respuesta 201
     Y el campo "data.payment_method_type" debería ser "PSE"
     Y el campo "data.status" debería ser "PENDING"
+    Y guarda el id de la transacción creada
+    Cuando consulta la transacción PSE creada
+    Entonces debería recibir el código de respuesta 200
+    Y el campo "data.payment_method_type" debería ser "PSE"
+    Y el campo "data.status" debería ser "APPROVED"
 
   @Create @UnhappyPath @Validation
   Esquema del escenario: Validar errores al crear una transacción PSE con datos inválidos
