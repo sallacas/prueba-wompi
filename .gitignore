@@ -1,2 +1,8 @@
 .idea/
 skills/
+target/
+.idea/workspace.xml
+*.iml
+*.log
+serenity.properties
+allure-results/

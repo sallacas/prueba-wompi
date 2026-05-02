@@ -1,0 +1,20 @@
+{
+  "acceptance_token": "{{acceptance_token}}",
+  "accept_personal_auth": "{{accept_personal_auth}}",
+  "amount_in_cents": 150000,
+  "currency": "COP",
+  "signature": "{{signature}}",
+  "customer_email": "qa.wompi@example.com",
+  "reference": "{{reference}}",
+  "payment_method_type": "PSE",
+  "payment_method": {
+    "type": "PSE",
+    "user_type": 0,
+    "user_legal_id_type": "CC",
+    "user_legal_id": "1099888777",
+    "financial_institution_code": "1",
+    "payment_description": "Pago prueba Wompi PSE",
+    "phone_number": "3107654321"
+  },
+  "redirect_url": "https://comercio.example.com/resumen"
+}

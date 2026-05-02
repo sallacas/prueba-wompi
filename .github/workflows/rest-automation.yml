@@ -1,0 +1,45 @@
+name: REST Automation
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Ambiente de ejecución
+        required: true
+        default: stg
+      tags:
+        description: Tags de Cucumber
+        required: false
+        default: '@Wompi and @HappyPath'
+  push:
+    branches:
+      - master
+      - main
+  pull_request:
+
+jobs:
+  rest-automation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Run Serenity REST tests
+        run: >
+          mvn clean verify
+          -Denvironment=${{ github.event.inputs.environment || 'stg' }}
+          -Dcucumber.filter.tags="${{ github.event.inputs.tags || '@Wompi and @HappyPath' }}"
+
+      - name: Upload Serenity Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: serenity-report
+          path: target/site/serenity
