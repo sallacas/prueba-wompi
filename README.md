@@ -21,6 +21,12 @@ El alcance principal es validar la integracion via API para metodos de pago PSE 
 - Logback
 - Serenity Report
 
+## Documentacion adicional
+
+- [Arquitectura y flujos del framework REST](docs/architecture/architecture.md)
+- [Uso de agentes y skills](docs/ai/ai-usage.md)
+- [Prompts sugeridos y usados](docs/ai/prompts-used.md)
+
 ## Como funciona el framework
 
 El framework usa Screenplay Pattern para separar el lenguaje del negocio, la preparacion del request, la ejecucion HTTP y las validaciones.
