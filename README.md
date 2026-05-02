@@ -11,6 +11,7 @@ Escenarios incluidos:
 - Consulta de tokens de aceptacion del comercio.
 - Consulta de instituciones financieras PSE.
 - Creacion de una transaccion PSE.
+- Validaciones negativas para creacion de transacciones PSE.
 
 ## Stack tecnico
 
@@ -94,6 +95,12 @@ Ejecutar solo PSE:
 mvn clean verify -Denvironment=stg -Dcucumber.filter.tags="@PSE"
 ```
 
+Ejecutar escenarios negativos:
+
+```bash
+mvn clean verify -Denvironment=stg -Dcucumber.filter.tags="@UnhappyPath"
+```
+
 Generar reporte Serenity:
 
 ```bash
@@ -127,6 +134,15 @@ src/test/resources/data/stg/test-data.xlsx
 
 La referencia de transaccion se genera dinamicamente para evitar duplicados.
 
+La hoja `pse_negative_cases` documenta la matriz negativa de PSE:
+
+- `monto_cero`
+- `moneda_invalida`
+- `firma_invalida`
+- `token_aceptacion_ausente`
+- `documento_invalido`
+- `body_vacio`
+
 ## Validacion sugerida
 
 ```bash
@@ -138,4 +154,10 @@ Por tags:
 
 ```bash
 mvn clean verify -Denvironment=stg -Dcucumber.filter.tags="@Wompi and @HappyPath"
+```
+
+Negativos:
+
+```bash
+mvn clean verify -Denvironment=stg -Dcucumber.filter.tags="@UnhappyPath"
 ```

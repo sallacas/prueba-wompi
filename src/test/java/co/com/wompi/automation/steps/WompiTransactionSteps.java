@@ -7,7 +7,7 @@ import co.com.wompi.automation.tasks.services.GetAcceptanceTokens;
 import co.com.wompi.automation.tasks.services.GetPseFinancialInstitutions;
 import io.cucumber.java.es.Cuando;
 import io.cucumber.java.es.Dado;
-import java.time.Instant;
+import java.util.Set;
 import net.serenitybdd.screenplay.actors.OnStage;
 
 import static net.serenitybdd.screenplay.GivenWhenThen.seeThat;
@@ -16,6 +16,7 @@ import static org.hamcrest.Matchers.notNullValue;
 public class WompiTransactionSteps {
 
     private WompiTransactionData transactionData;
+    private Set<String> omittedFields = Set.of();
 
     @Dado("que {word} consulta los tokens de aceptación del comercio")
     public void actorGetsAcceptanceTokens(String actorName) {
@@ -39,27 +40,19 @@ public class WompiTransactionSteps {
             .answeredBy(OnStage.theActorInTheSpotlight());
         String personalDataToken = ResponseField.<String>locatedBy("data.presigned_personal_data_auth.acceptance_token")
             .answeredBy(OnStage.theActorInTheSpotlight());
-        String reference = "WOMPI-PSE-" + Instant.now().toEpochMilli();
+        transactionData = WompiTransactionData.validPseTransaction(acceptanceToken, personalDataToken);
+        omittedFields = Set.of();
+    }
 
-        transactionData = WompiTransactionData.builder()
-            .reference(reference)
-            .amountInCents(150000)
-            .currency("COP")
-            .customerEmail("qa.wompi@example.com")
-            .phoneNumber("3107654321")
-            .userType(0)
-            .userLegalIdType("CC")
-            .userLegalId("1099888777")
-            .financialInstitutionCode("1")
-            .paymentDescription("Pago prueba Wompi PSE")
-            .redirectUrl("https://comercio.example.com/resumen")
-            .acceptanceToken(acceptanceToken)
-            .acceptPersonalAuth(personalDataToken)
-            .build();
+    @Dado("que {word} prepara una transacción PSE inválida con el caso {string}")
+    public void actorPreparesAnInvalidPseTransaction(String actorName, String caseId) {
+        actorPreparesAValidPseTransaction(actorName);
+        transactionData = transactionData.withInvalidCase(caseId);
+        omittedFields = WompiTransactionData.omittedFieldsFor(caseId);
     }
 
     @Cuando("consume el servicio de creación de transacción PSE")
     public void createPseTransaction() {
-        OnStage.theActorInTheSpotlight().attemptsTo(CreatePseTransaction.with(transactionData));
+        OnStage.theActorInTheSpotlight().attemptsTo(CreatePseTransaction.with(transactionData, omittedFields));
     }
 }
